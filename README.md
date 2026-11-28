@@ -58,14 +58,14 @@ cat ~/Library/Containers/org.dolphin-emu.WiimotePair/Data/Library/Logs/WiimotePa
 
 Include this log when reporting a pairing problem.
 
-Third-party Wii Remotes may not pair on recent macOS. For some devices,
-bluetoothd saves the PIN to the keychain as a UTF-8 string before using it,
-and Wii Remote PINs are binary, so it logs "Unexpected pincode length of 6"
-and refuses the PIN request. Genuine Wii Remotes are not affected. Replying
-to the Bluetooth controller directly
-(`-[IOBluetoothHostController BluetoothHCIPINCodeRequestReply:inPINCodeLength:inPINCode:]`)
-does nothing on macOS 27. See `docs/third-party-remotes.md` for details and
-experiments that are still open.
+Third-party Wii Remotes may not pair on recent macOS, because of a bug in
+macOS that WiimotePair cannot work around. For devices whose SDP record
+advertises a Serial Port (SPP) service, which third-party remotes often do and
+genuine ones do not, bluetoothd saves the PIN to the keychain as a UTF-8 string
+before using it. Wii Remote PINs are Bluetooth addresses, which are usually not
+valid UTF-8, so the save fails, bluetoothd logs "Unexpected pincode length of 6"
+and refuses the PIN request. Genuine Wii Remotes are not affected.
+See `docs/third-party-remotes.md`.
 
 `scripts/debug-pairing.sh` (or `nix run .#debug`) builds the app, runs it while recording the
 Bluetooth logs, and collects both logs into a folder on the Desktop. Pass

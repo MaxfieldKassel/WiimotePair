@@ -5,6 +5,11 @@
 # Builds WiimotePair, runs it while recording the Bluetooth logs, and collects
 # everything into one folder on the Desktop.
 #
+# The Server.SerialPort and Server.Core categories are recorded because they
+# carry the lines that decide whether a Wii Remote can pair at all:
+# "Serial Port::updateServiceCapability" and "Discovered device" (see
+# docs/third-party-remotes.md).
+#
 # PerfPowerServices replies to every Bluetooth PIN code request without the
 # right PIN, and bluetoothd only uses the first reply. WiimotePair usually
 # replies first and retries when it does not, but pass --pause to rule this out:
@@ -53,7 +58,7 @@ if [ "$pause" = 1 ]; then
     sudo killall -STOP PerfPowerServices || echo "PerfPowerServices is not running."
 fi
 
-/usr/bin/log stream --level debug --predicate '(process == "bluetoothd" AND (category == "Server.Security" OR eventMessage CONTAINS[c] "pair" OR eventMessage CONTAINS[c] "pin")) OR (process == "WiimotePair" AND subsystem == "com.apple.bluetooth")' > "$out/bt.log" &
+/usr/bin/log stream --level debug --predicate '(process == "bluetoothd" AND (category == "Server.Security" OR category == "Server.SDP" OR category == "Server.SerialPort" OR category == "Server.Core" OR eventMessage CONTAINS[c] "pair" OR eventMessage CONTAINS[c] "pin")) OR (process == "WiimotePair" AND subsystem == "com.apple.bluetooth")' > "$out/bt.log" &
 log_pid=$!
 
 echo "Running WiimotePair. Press SYNC on the Wii Remote; if pairing fails, click OK and press SYNC again."
